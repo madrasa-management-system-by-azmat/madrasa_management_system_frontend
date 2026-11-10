@@ -1,7 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  getDailyStudentAttendance,
+  appendManualAttendanceEvents,
   getStudentAttendance,
   getStudentAttendanceReport,
   saveStudentAttendance,
@@ -11,6 +14,45 @@ import {
   refreshAttendanceAlerts,
   updateAttendanceAlertStatus,
 } from "@/lib/api/attendance";
+
+export function useDailyStudentAttendance(params, enabled = true) {
+  const active = Boolean(enabled && params.date_from && params.date_to);
+  const query = useQuery({
+    queryKey: ["student-attendance-daily", params],
+    queryFn: () => getDailyStudentAttendance(params),
+    enabled: active,
+    refetchInterval: 15000,
+    refetchOnWindowFocus: "always",
+  });
+  const { refetch } = query;
+  useEffect(() => {
+    if (!active) return;
+    const refresh = () => {
+      refetch();
+    };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [active, refetch]);
+  return query;
+}
+
+export function useAppendManualAttendanceEvents() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: appendManualAttendanceEvents,
+    // A failed/uncertain write may have committed; always reload before retrying.
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["student-attendance-daily"],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["student-attendance"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["student-attendance-report"],
+        }),
+      ]),
+  });
+}
 
 export function useStudentAttendance(date, academicClass) {
   return useQuery({
@@ -25,6 +67,10 @@ export function useSaveStudentAttendance() {
   return useMutation({
     mutationFn: saveStudentAttendance,
     onSuccess: (_data, records) => {
+      queryClient.invalidateQueries({ queryKey: ["student-attendance-daily"] });
+      queryClient.invalidateQueries({
+        queryKey: ["student-attendance-report"],
+      });
       const first = records[0];
       if (first)
         queryClient.invalidateQueries({

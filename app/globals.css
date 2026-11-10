@@ -3,10 +3,50 @@
 @import "shadcn/tailwind.css";
 
 @font-face {
-  font-family: "Jameel Noori Nastaleeq";
-  src: url("../assets/fonts/Gulzar-Regular.ttf") format("truetype");
+  font-family: "Almarai";
+  src: url("../assets/fonts/Almarai-Regular.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Almarai";
+  src: url("../assets/fonts/Almarai-ExtraBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700 800 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Almarai-ExtraBold";
+  src: url("../assets/fonts/Almarai-ExtraBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700 800 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Alyamama";
+  src: url("../assets/fonts/Alyamama-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Jameel Noori Nastaleeq";
+  src: url("../assets/fonts/Alyamama-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Nastaliq Urdu";
+  src: url("../assets/fonts/NotoNastaliqUrdu-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
   font-display: swap;
 }
 

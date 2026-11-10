@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ArrowUpLeft } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { useAuthContext } from "@/context/AuthContext";
 import { moduleSubmenus } from "@/lib/dashboardNavigation";
@@ -51,42 +51,28 @@ export default function DashboardSubmenuGrid({ moduleKey }) {
       </header>
 
       <section
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6"
         aria-label={`${menu.label} مینیو`}
       >
-        {menu.items.map(
-          ({ label, description, icon: ItemIcon, href }, index) => (
-            <Link
-              key={href}
-              href={href}
-              className="group relative flex min-h-28 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-32"
-            >
-              <span className="absolute inset-x-0 top-0 h-1 bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
-              <span className="flex w-full items-start gap-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                  <ItemIcon className="size-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-bold sm:text-lg">
-                    {label}
-                  </span>
-                  <span className="mt-1.5 block text-sm leading-6 text-muted-foreground">
-                    {description}
-                  </span>
-                </span>
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
-                  <ArrowUpLeft className="size-4" aria-hidden="true" />
-                </span>
+        {menu.items.map(({ label, description, icon: ItemIcon, href }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group -mt-px -mr-px flex aspect-square items-center justify-center border border-border/70 bg-card p-4 transition-colors duration-200 first:mt-0 hover:relative hover:z-10 hover:border-primary/40 hover:bg-muted/40 focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-5"
+          >
+            <span className="flex h-full w-full flex-col items-center justify-center gap-3 text-center">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-105 sm:size-14">
+                <ItemIcon className="size-6 sm:size-7" aria-hidden="true" />
               </span>
-              <span
-                className="absolute bottom-3 left-4 text-xs font-semibold text-muted-foreground/35"
-                dir="ltr"
-              >
-                {String(index + 1).padStart(2, "0")}
+              <span className="line-clamp-2 text-lg font-bold leading-7 text-foreground sm:text-xl">
+                {label}
               </span>
-            </Link>
-          ),
-        )}
+              <span className="line-clamp-2 max-w-44 text-xs leading-5 text-muted-foreground sm:text-sm">
+                {description}
+              </span>
+            </span>
+          </Link>
+        ))}
       </section>
     </div>
   );

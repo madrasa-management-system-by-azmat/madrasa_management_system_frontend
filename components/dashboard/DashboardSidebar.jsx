@@ -27,6 +27,11 @@ import {
   UsersRound,
   WalletCards,
   X,
+  PartyPopper,
+  UserCheck,
+  Mail,
+  CalendarDays,
+  Tags,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -223,6 +228,40 @@ const navigation = [
     roles: ["admin", "accountant"],
   },
   {
+    label: "تقریب و تقریبات",
+    icon: PartyPopper,
+    href: "/dashboard/taqreeb",
+    menuId: "taqreeb",
+    roles: ["admin", "operator"],
+    children: [
+      {
+        label: "تقریبات کا انتظام",
+        icon: CalendarDays,
+        href: "/dashboard/taqreeb",
+      },
+      {
+        label: "ڈیوٹی تفویض",
+        icon: UserCheck,
+        href: "/dashboard/taqreeb/duties",
+      },
+      {
+        label: "ڈیوٹی شعبہ جات",
+        icon: Tags,
+        href: "/dashboard/taqreeb/categories",
+      },
+      {
+        label: "ڈیوٹی کارڈز",
+        icon: CreditCard,
+        href: "/dashboard/taqreeb/cards",
+      },
+      {
+        label: "دعوتی کارڈز",
+        icon: Mail,
+        href: "/dashboard/taqreeb/invitations",
+      },
+    ],
+  },
+  {
     label: "صارفین کا انتظام",
     icon: UserCog,
     href: "/dashboard/users",
@@ -241,12 +280,14 @@ export default function DashboardSidebar({ isOpen, onClose }) {
     "/dashboard/attendance",
   );
   const isFinanceSectionActive = pathname.startsWith("/dashboard/finance");
+  const isTaqreebSectionActive = pathname.startsWith("/dashboard/taqreeb");
   const [openMenu, setOpenMenu] = useState(() => {
     if (isStudentsSectionActive) return "students";
     if (isAcademicsSectionActive) return "academics";
     if (isExamsSectionActive) return "exams";
     if (isAttendanceSectionActive) return "attendance";
     if (isFinanceSectionActive) return "finance";
+    if (isTaqreebSectionActive) return "taqreeb";
     return null;
   });
   const [isProfileOpen, setIsProfileOpen] = useState(false);

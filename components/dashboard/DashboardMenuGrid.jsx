@@ -1,17 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpLeft } from "lucide-react";
 
 import { useAuthContext } from "@/context/AuthContext";
 import { getDashboardNavigation } from "@/lib/dashboardNavigation";
 
 const iconTones = [
-  "bg-primary text-primary-foreground",
-  "bg-success text-success-foreground",
-  "bg-warning text-warning-foreground",
-  "bg-info text-info-foreground",
-  "bg-destructive text-destructive-foreground",
+  "bg-primary/10 text-primary",
+  "bg-success/10 text-success",
+  "bg-warning/10 text-warning",
+  "bg-info/10 text-info",
+  "bg-destructive/10 text-destructive",
 ];
 
 export default function DashboardMenuGrid({ hideHeading = false }) {
@@ -31,39 +30,25 @@ export default function DashboardMenuGrid({ hideHeading = false }) {
           </h2>
         </div>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6">
         {items.map(({ label, description, icon: Icon, href }, index) => (
           <Link
             key={href}
             href={href}
-            className="group relative flex min-h-40 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-6"
+            className="group -mt-px -mr-px flex aspect-square items-center justify-center border border-border/70 bg-card p-4 transition-colors duration-200 first:mt-0 hover:relative hover:z-10 hover:border-primary/40 hover:bg-muted/40 focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-5"
           >
-            <span
-              className={`absolute inset-y-0 right-0 w-1 ${iconTones[index % iconTones.length].split(" ")[0]}`}
-            />
-            <span className="flex w-full items-start gap-4 pr-1">
+            <span className="flex h-full w-full flex-col items-center justify-center gap-3 text-center">
               <span
-                className={`grid size-13 shrink-0 place-items-center rounded-2xl shadow-sm transition-transform duration-200 group-hover:scale-105 ${iconTones[index % iconTones.length]}`}
+                className={`grid size-12 shrink-0 place-items-center rounded-xl transition-transform duration-200 group-hover:scale-105 sm:size-14 ${iconTones[index % iconTones.length]}`}
               >
-                <Icon className="size-6.5" aria-hidden="true" />
+                <Icon className="size-6 sm:size-7" aria-hidden="true" />
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-xl font-bold sm:text-2xl">
-                  {label}
-                </span>
-                <span className="mt-2 block text-sm leading-7 text-muted-foreground">
-                  {description}
-                </span>
+              <span className="line-clamp-2 text-lg font-bold leading-7 text-foreground sm:text-xl">
+                {label}
               </span>
-              <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-background text-muted-foreground transition group-hover:border-primary/30 group-hover:bg-primary group-hover:text-primary-foreground">
-                <ArrowUpLeft className="size-4" aria-hidden="true" />
+              <span className="line-clamp-2 max-w-44 text-xs leading-5 text-muted-foreground sm:text-sm">
+                {description}
               </span>
-            </span>
-            <span
-              className="absolute bottom-3 left-4 text-xs font-semibold text-muted-foreground/40"
-              dir="ltr"
-            >
-              {String(index + 1).padStart(2, "0")}
             </span>
           </Link>
         ))}

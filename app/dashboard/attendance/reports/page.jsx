@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarDays, FileBarChart, UsersRound } from "lucide-react";
 import AttendanceReportButton from "@/components/dashboard/attendance/AttendanceReportButton";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAcademicClasses } from "@/hooks/useAcademics";
 import { useStudentAttendanceReport } from "@/hooks/useAttendance";
+import { useAuthContext } from "@/context/AuthContext";
+import MovementReportRegister from "@/components/dashboard/attendance/MovementReportRegister";
+import { attendanceDate } from "@/lib/attendanceMovements";
+import { getApiErrorMessage, toast } from "@/lib/toast";
 
 const inputClass =
   "h-10 w-full rounded-lg border border-input bg-background px-3 text-right text-sm outline-none focus:ring-3 focus:ring-ring/50";
@@ -17,25 +21,53 @@ const periods = [
 ];
 
 export default function AttendanceReportsPage() {
+  const { hasPermission, isReady } = useAuthContext();
+  const canView =
+    hasPermission("attendance.view") || hasPermission("attendance.manage");
+  const canViewClasses =
+    hasPermission("academics.view") || hasPermission("academics.manage");
   const [academicClassId, setAcademicClassId] = useState("");
   const [period, setPeriod] = useState("weekly");
-  const [endDate, setEndDate] = useState(() =>
-    new Date().toISOString().slice(0, 10),
-  );
+  const [endDate, setEndDate] = useState(() => attendanceDate());
   const [requested, setRequested] = useState(false);
-  const { data: classes = [] } = useAcademicClasses();
-  const { data: report, isLoading } = useStudentAttendanceReport(
+  const { data: classes = [], error: classError } = useAcademicClasses({
+    enabled: canView && canViewClasses,
+  });
+  const {
+    data: report,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useStudentAttendanceReport(
     academicClassId,
     period,
     endDate,
-    requested,
+    requested && canView,
   );
+  useEffect(() => {
+    if (error)
+      toast.error(
+        "رپورٹ لوڈ نہیں ہو سکی",
+        getApiErrorMessage(
+          error,
+          "نیٹ ورک یا سرور کی خرابی؛ دوبارہ کوشش کریں۔",
+        ),
+      );
+  }, [error]);
   function selectClass(value) {
     setAcademicClassId(value);
     setRequested(false);
   }
+  if (!isReady) return <Skeleton className="h-52 w-full" />;
+  if (!canView)
+    return (
+      <p dir="rtl" role="alert">
+        حاضری رپورٹس دیکھنے کی اجازت نہیں ہے۔
+      </p>
+    );
   return (
-    <div dir="rtl" className="mx-auto max-w-5xl space-y-6 lg:space-y-8">
+    <div dir="rtl" className="mx-auto space-y-6 lg:space-y-8">
       <header>
         <p className="flex items-center gap-2 text-sm font-medium text-primary">
           <FileBarChart className="size-4" />
@@ -53,6 +85,7 @@ export default function AttendanceReportsPage() {
             جماعت
             <select
               value={academicClassId}
+              disabled={!canViewClasses || Boolean(classError)}
               onChange={(event) => selectClass(event.target.value)}
               className={inputClass}
             >
@@ -63,6 +96,12 @@ export default function AttendanceReportsPage() {
                 </option>
               ))}
             </select>
+            {(!canViewClasses || classError) && (
+              <span className="text-xs text-muted-foreground">
+                جماعتوں کی فہرست دستیاب نہیں۔ جماعت منتخب کرنے کے لیے تعلیمی
+                معلومات دیکھنے کی اجازت درکار ہے۔
+              </span>
+            )}
           </label>
           <label className="grid gap-2 text-sm font-medium">
             مدت
@@ -98,15 +137,27 @@ export default function AttendanceReportsPage() {
         <div className="mt-5 flex justify-end gap-2">
           <Button
             type="button"
-            onClick={() => setRequested(true)}
-            disabled={!academicClassId}
+            onClick={() => {
+              if (requested) refetch();
+              else setRequested(true);
+            }}
+            disabled={!academicClassId || !endDate || isFetching}
           >
             <CalendarDays />
             رپورٹ تیار کریں
           </Button>
-          <AttendanceReportButton report={report} disabled={isLoading} />
+          <AttendanceReportButton
+            report={requested ? report : null}
+            disabled={isFetching || Boolean(error)}
+          />
         </div>
       </section>
+      {requested && error && (
+        <p role="alert" className="text-sm text-destructive">
+          {getApiErrorMessage(error, "رپورٹ دستیاب نہیں۔")}{" "}
+          {report ? "دکھایا گیا ریکارڈ پرانا ہو سکتا ہے۔" : ""}
+        </p>
+      )}
       {!requested ? (
         <section className="grid min-h-52 place-items-center rounded-xl border border-dashed border-border text-center">
           <div>
@@ -184,6 +235,13 @@ export default function AttendanceReportsPage() {
           </div>
         </section>
       ) : null}
+      {requested && report && !isLoading && (
+        <MovementReportRegister
+          key={`${academicClassId}-${report.date_from}-${report.date_to}`}
+          report={report}
+          disabled={isFetching || Boolean(error)}
+        />
+      )}
     </div>
   );
 }

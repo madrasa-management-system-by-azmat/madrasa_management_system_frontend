@@ -42,10 +42,11 @@ export function useDepartments() {
   return useQuery({ queryKey: ["departments"], queryFn: getDepartments });
 }
 
-export function useAcademicClasses() {
+export function useAcademicClasses({ enabled = true } = {}) {
   return useQuery({
     queryKey: ["academic-classes"],
     queryFn: getAcademicClasses,
+    enabled,
   });
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { CreditCard, Info, Printer, UsersRound } from "lucide-react";
 import PrintStudentIdCardsButton, {
@@ -29,12 +29,14 @@ export default function StudentIdCardsPage() {
   const [students, setStudents] = useState([]);
   const [profile, setProfile] = useState(null);
   const [isLoadingStudents, setIsLoadingStudents] = useState(false);
+  const requestIdRef = useRef(0);
   const { data: classes = [], isLoading } = useAcademicClasses();
   const selectedClass = classes.find(
     (item) => String(item.id) === academicClassId,
   );
 
   function selectClass(nextClassId) {
+    const requestId = ++requestIdRef.current;
     setAcademicClassId(nextClassId);
     setStudents([]);
     setProfile(null);
@@ -45,17 +47,21 @@ export default function StudentIdCardsPage() {
       getMadrasaProfile(),
     ])
       .then(([nextStudents, nextProfile]) => {
+        if (requestId !== requestIdRef.current) return;
         setStudents(nextStudents);
         setProfile(nextProfile);
       })
       .catch((error) => {
+        if (requestId !== requestIdRef.current) return;
         setStudents([]);
         toast.error(
           "طلبہ لوڈ نہیں ہو سکے",
           getApiErrorMessage(error, "عمل مکمل نہیں ہو سکا۔"),
         );
       })
-      .finally(() => setIsLoadingStudents(false));
+      .finally(() => {
+        if (requestId === requestIdRef.current) setIsLoadingStudents(false);
+      });
   }
 
   return (
