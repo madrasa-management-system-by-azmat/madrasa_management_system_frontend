@@ -193,6 +193,7 @@ export default function StudentCertificatesPage() {
     full_name: gender === "female" ? "اقراء عمر" : "محمد عاصم",
     guardian_name: gender === "female" ? "عمر زاده" : "محمد قاسم",
     registration_number: "M2-ST-0001",
+    date_of_birth: "2008-05-14",
     class_name: "شعبہ اسناد",
     current_address: "شلتالوں ڈھیری مٹہ سوات",
     gender: gender,
@@ -698,6 +699,11 @@ export default function StudentCertificatesPage() {
                           <b className="text-foreground">
                             {selectedStudent.guardian_name || "—"}
                           </b>
+                          {" · "}
+                          تاریخِ پیدائش:{" "}
+                          <b className="text-foreground font-mono" dir="ltr">
+                            {selectedStudent.date_of_birth || "—"}
+                          </b>
                         </p>
                       </div>
                     </div>
@@ -949,18 +955,21 @@ export default function StudentCertificatesPage() {
 
               {/* Metadata Strip */}
               <div
-                className="relative flex flex-wrap items-center justify-around py-2 my-2 border-t border-b border-dashed border-[#c59837]/60 text-[11px] sm:text-xs [&_b]:font-['Almarai-ExtraBold',serif] [&_b]:font-black"
-                style={{ fontFamily: '"Almarai", serif' }}
+                className="relative my-3 grid grid-cols-2 sm:grid-cols-[1.45fr_1.15fr_0.9fr_0.9fr_0.9fr] rounded-xl border border-[#c59837] bg-[#fcfaf4]/92 dark:bg-card/90 shadow-2xs overflow-hidden divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[#c59837]/50 [&_b]:font-['Almarai-ExtraBold',serif] [&_b]:font-extrabold"
+                style={{
+                  fontFamily: '"Almarai", serif',
+                  borderTopWidth: "2.5px",
+                  borderTopColor: primaryColor,
+                  borderBottomWidth: "2.5px",
+                  borderBottomColor: primaryColor,
+                }}
               >
-                <div>
-                  <span
-                    className="font-semibold"
-                    style={{ color: primaryColor }}
-                  >
-                    رقم الشهادة:
-                  </span>{" "}
+                <div className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-2 text-center col-span-2 sm:col-span-1">
+                  <span className="text-[10px] font-bold text-[#7d5d23] dark:text-amber-300 whitespace-nowrap">
+                    رقم الشهادة
+                  </span>
                   <b
-                    className="font-mono font-bold"
+                    className="text-[11px] font-extrabold tabular-nums whitespace-nowrap"
                     dir="ltr"
                     style={{ color: primaryColor }}
                   >
@@ -969,41 +978,47 @@ export default function StudentCertificatesPage() {
                       : "CRT-2026-000001"}
                   </b>
                 </div>
-                <div>
-                  <span
-                    className="font-semibold"
+                <div className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-2 text-center">
+                  <span className="text-[10px] font-bold text-[#7d5d23] dark:text-amber-300 whitespace-nowrap">
+                    الدرجات / اعزاز
+                  </span>
+                  <b
+                    className="text-xs font-extrabold whitespace-nowrap"
                     style={{ color: primaryColor }}
                   >
-                    الدرجات:
-                  </span>{" "}
-                  <b className="font-bold" style={{ color: primaryColor }}>
                     {activeTemplate?.grade || "ممتاز"}
                   </b>
                 </div>
-                <div>
-                  <span
-                    className="font-semibold"
+                <div className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-2 text-center">
+                  <span className="text-[10px] font-bold text-[#7d5d23] dark:text-amber-300 whitespace-nowrap">
+                    تاريخ الميلاد
+                  </span>
+                  <b
+                    className="text-[11px] font-extrabold tabular-nums whitespace-nowrap"
+                    dir="ltr"
                     style={{ color: primaryColor }}
                   >
-                    تاريخ الاصدار:
-                  </span>{" "}
+                    {previewStudent.date_of_birth || "—"}
+                  </b>
+                </div>
+                <div className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-2 text-center">
+                  <span className="text-[10px] font-bold text-[#7d5d23] dark:text-amber-300 whitespace-nowrap">
+                    تاريخ الاصدار
+                  </span>
                   <b
-                    className="font-mono font-bold"
+                    className="text-[11px] font-extrabold tabular-nums whitespace-nowrap"
                     dir="ltr"
                     style={{ color: primaryColor }}
                   >
                     {todayFormatted}
                   </b>
                 </div>
-                <div>
-                  <span
-                    className="font-semibold"
-                    style={{ color: primaryColor }}
-                  >
-                    الرقم التسجيلي:
-                  </span>{" "}
+                <div className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-2 text-center">
+                  <span className="text-[10px] font-bold text-[#7d5d23] dark:text-amber-300 whitespace-nowrap">
+                    الرقم التسجيلي
+                  </span>
                   <b
-                    className="font-mono font-bold"
+                    className="text-[11px] font-extrabold tabular-nums whitespace-nowrap"
                     dir="ltr"
                     style={{ color: primaryColor }}
                   >
@@ -1195,6 +1210,7 @@ export default function StudentCertificatesPage() {
                 {[
                   "{student_name}",
                   "{guardian_name}",
+                  "{date_of_birth}",
                   "{address}",
                   "{class_name}",
                   "{registration_number}",

@@ -248,6 +248,96 @@ export function getMasterBorderSvg(primaryColor = "#0f3d2e") {
 `;
 }
 
+function getCertificateMetaBarCss(primaryColor = "#0f3d2e") {
+  return `
+    /* STRUCTURED SANAD DATA STRIP */
+    .cert-meta-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1.15fr 0.85fr 0.85fr 0.85fr;
+      align-items: stretch;
+      max-width: 244mm;
+      margin: 2.2mm auto 1.8mm;
+      background: rgba(252, 250, 244, 0.92);
+      border: 0.35mm solid #c59837;
+      border-top: 0.65mm solid ${primaryColor};
+      border-bottom: 0.65mm solid ${primaryColor};
+      border-radius: 1.4mm;
+      overflow: hidden;
+      font-family: "Almarai", serif;
+    }
+    .meta-item {
+      padding: 1.35mm 2.2mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65mm;
+      border-left: 0.3mm dashed rgba(197, 152, 55, 0.65);
+      text-align: center;
+      font-family: "Almarai", serif;
+    }
+    .meta-item:last-child {
+      border-left: none;
+    }
+    .meta-label {
+      font-size: 2.45mm;
+      color: #7d5d23;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      font-family: "Almarai", serif;
+    }
+    .meta-val {
+      font-size: 3.15mm;
+      color: ${primaryColor};
+      font-weight: 800;
+      line-height: 1.3;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      font-family: "Almarai-ExtraBold", "Almarai", serif;
+    }
+    .meta-val-ltr {
+      font-size: 2.95mm;
+      letter-spacing: 0.2px;
+    }
+  `;
+}
+
+function renderCertificateMetaBarHtml({
+  serialNumber,
+  gradeLabel,
+  gradeValue,
+  dateOfBirth,
+  issueDate,
+  regLabel,
+  regValue,
+}) {
+  return `
+      <div class="cert-meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">رقم الشهادة</span>
+          <strong class="meta-val meta-val-ltr" dir="ltr">${escapeHtml(serialNumber)}</strong>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">${escapeHtml(gradeLabel)}</span>
+          <strong class="meta-val">${escapeHtml(gradeValue)}</strong>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">تاريخ الميلاد</span>
+          <strong class="meta-val meta-val-ltr" dir="ltr">${escapeHtml(dateOfBirth || "—")}</strong>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">تاريخ الاصدار</span>
+          <strong class="meta-val meta-val-ltr" dir="ltr">${escapeHtml(issueDate || "—")}</strong>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">${escapeHtml(regLabel)}</span>
+          <strong class="meta-val meta-val-ltr" dir="ltr">${escapeHtml(regValue || "—")}</strong>
+        </div>
+      </div>
+  `;
+}
+
 function certificateHtml(student, type, gender = "male", profile, certificate, qrDataUrl, origin = "") {
   const primaryColor = /^#[0-9a-f]{6}$/i.test(profile?.primary_color || "")
     ? profile.primary_color
@@ -628,41 +718,7 @@ function certificateHtml(student, type, gender = "male", profile, certificate, q
       letter-spacing: 0.3px;
     }
 
-    /* AUTHENTIC SANAD INFO BAR - CLEAR & PROPORTIONATE */
-    .cert-meta-grid {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      max-width: 224mm;
-      margin: 2mm auto 1.8mm;
-      padding: 1.4mm 4mm;
-      border-top: 0.35mm dotted #c59837;
-      border-bottom: 0.35mm dotted #c59837;
-      font-family: "Almarai", serif;
-    }
-    .meta-item {
-      border: none;
-      background: transparent;
-      padding: 0 2mm;
-      display: flex;
-      align-items: baseline;
-      gap: 1.8mm;
-      font-family: "Almarai", serif;
-    }
-    .meta-label {
-      font-size: 3.3mm;
-      color: ${primaryColor};
-      font-weight: 700;
-      font-family: "Almarai", serif;
-    }
-    .meta-val {
-      font-size: 3.6mm;
-      color: ${primaryColor};
-      font-weight: 700;
-      font-family: "Almarai", serif;
-      border-bottom: 0.25mm dashed #c59837;
-      padding: 0 1.5mm 0.3mm;
-    }
+    ${getCertificateMetaBarCss(primaryColor)}
 
     /* PROMINENT QR VERIFICATION SECTION */
     .verification-center-wrapper {
@@ -922,25 +978,27 @@ function certificateHtml(student, type, gender = "male", profile, certificate, q
           : ""
       }
 
-      <!-- REDESIGNED METADATA: AUTHENTIC SANAD INFO BAR (NO RECTANGLES) -->
-      <div class="cert-meta-grid">
-        <div class="meta-item">
-          <span class="meta-label">رقم الشهادة:</span>
-          <strong class="meta-val" dir="ltr">${escapeHtml(certificate.serial_number)}</strong>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">${isTajweed || isNazera || isHifz || isTarjama || isAlimiyyahAny ? "الدرجات:" : "جماعت / شعبہ:"}</span>
-          <strong class="meta-val">${isTajweed ? "۵۵۰ (ممتاز)" : isNazera || isHifz || isTarjama ? "۱۰۰ (ممتاز)" : isAlimiyyahFirst ? "جيد جدا (العالمية الاولى)" : isAlimiyyah ? "ممتاز (العالمية)" : escapeHtml(student.class_name || "—")}</strong>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">تاريخ الاصدار:</span>
-          <strong class="meta-val" dir="ltr">${escapeHtml(issueDate)}</strong>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">${isCustomSanad ? "الرقم التسجيلي:" : "سند رجسٹریشن:"}</span>
-          <strong class="meta-val" dir="ltr">${escapeHtml(student.registration_number)}</strong>
-        </div>
-      </div>
+      <!-- REDESIGNED METADATA: STRUCTURED SANAD DATA STRIP -->
+      ${renderCertificateMetaBarHtml({
+        serialNumber: certificate.serial_number,
+        gradeLabel:
+          isTajweed || isNazera || isHifz || isTarjama || isAlimiyyahAny
+            ? "الدرجات"
+            : "جماعت / شعبہ",
+        gradeValue: isTajweed
+          ? "۵۵۰ (ممتاز)"
+          : isNazera || isHifz || isTarjama
+          ? "۱۰۰ (ممتاز)"
+          : isAlimiyyahFirst
+          ? "جيد جدا (العالمية الاولى)"
+          : isAlimiyyah
+          ? "ممتاز (العالمية)"
+          : student.class_name || "—",
+        dateOfBirth: student?.date_of_birth || "—",
+        issueDate,
+        regLabel: isCustomSanad ? "الرقم التسجيلي" : "سند رجسٹریشن",
+        regValue: student.registration_number,
+      })}
 
       <!-- Enlarged, Prominent Security QR Verification Center Box -->
       <div class="verification-center-wrapper">
@@ -1162,6 +1220,7 @@ export function customCertificateHtml({
   subtitle = "",
   recipientName = "",
   guardianName = "",
+  dateOfBirth = "",
   body = "",
   grade = "ممتاز",
   issueDate = "",
@@ -1481,40 +1540,7 @@ export function customCertificateHtml({
       color: #b91c1c;
       padding: 0 0.6mm;
     }
-    .cert-meta-grid {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      max-width: 224mm;
-      margin: 2mm auto 1.8mm;
-      padding: 1.4mm 4mm;
-      border-top: 0.35mm dotted #c59837;
-      border-bottom: 0.35mm dotted #c59837;
-      font-family: "Almarai", serif;
-    }
-    .meta-item {
-      border: none;
-      background: transparent;
-      padding: 0 2mm;
-      display: flex;
-      align-items: baseline;
-      gap: 1.8mm;
-      font-family: "Almarai", serif;
-    }
-    .meta-label {
-      font-size: 3.3mm;
-      color: ${primaryColor};
-      font-weight: 700;
-      font-family: "Almarai", serif;
-    }
-    .meta-val {
-      font-size: 3.6mm;
-      color: ${primaryColor};
-      font-weight: 800;
-      font-family: "Almarai-ExtraBold", "Almarai", serif;
-      border-bottom: 0.25mm dashed #c59837;
-      padding: 0 1.5mm 0.3mm;
-    }
+    ${getCertificateMetaBarCss(primaryColor)}
     .verification-center-wrapper {
       margin: 2mm auto 1.6mm;
       display: flex;
@@ -1723,24 +1749,15 @@ export function customCertificateHtml({
       </div>
 
       <!-- Authentic Sanad Info Bar -->
-      <div class="cert-meta-grid">
-        <div class="meta-item">
-          <span class="meta-label">رقم الشهادة:</span>
-          <strong class="meta-val" dir="ltr">${escapeHtml(serialNumber)}</strong>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">الدرجات / اعزاز:</span>
-          <strong class="meta-val">${escapeHtml(grade || "ممتاز")}</strong>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">تاريخ الاصدار:</span>
-          <strong class="meta-val" dir="ltr">${escapeHtml(effectiveIssueDate)}</strong>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">الرقم التسجيلي / شناختی:</span>
-          <strong class="meta-val" dir="ltr">${escapeHtml(identifier || serialNumber)}</strong>
-        </div>
-      </div>
+      ${renderCertificateMetaBarHtml({
+        serialNumber,
+        gradeLabel: "الدرجات / اعزاز",
+        gradeValue: grade || "ممتاز",
+        dateOfBirth: dateOfBirth || "—",
+        issueDate: effectiveIssueDate,
+        regLabel: "الرقم التسجيلي / شناختی",
+        regValue: identifier || serialNumber,
+      })}
 
       <!-- Security QR Verification Box -->
       <div class="verification-center-wrapper">
@@ -1805,10 +1822,12 @@ export function renderStudentTemplateBody(templateText, student, profile) {
   const className =
     student?.class_name || student?.academic_class_name || "شعبہ اسناد";
   const regNumber = student?.registration_number || "—";
+  const dateOfBirth = student?.date_of_birth || "—";
 
   return templateText
     .replace(/\{student_name\}|\{طالب_علم\}|\{طالبہ\}/g, studentName)
     .replace(/\{guardian_name\}|\{ولدیت\}|\{سرپرست\}/g, guardianName)
+    .replace(/\{date_of_birth\}|\{dob\}|\{تاریخ_پیدائش\}|\{تاريخ_الميلاد\}/g, dateOfBirth)
     .replace(/\{address\}|\{پتہ\}/g, address)
     .replace(/\{class_name\}|\{جماعت\}|\{کلاس\}/g, className)
     .replace(/\{registration_number\}|\{رجسٹریشن\}/g, regNumber)
@@ -2242,40 +2261,7 @@ export async function printTemplateCertificates({
         font-family: "Almarai", serif;
         letter-spacing: 0.3px;
       }
-      .cert-meta-grid {
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-        max-width: 224mm;
-        margin: 2mm auto 1.8mm;
-        padding: 1.4mm 4mm;
-        border-top: 0.35mm dotted #c59837;
-        border-bottom: 0.35mm dotted #c59837;
-        font-family: "Almarai", serif;
-      }
-      .meta-item {
-        border: none;
-        background: transparent;
-        padding: 0 2mm;
-        display: flex;
-        align-items: baseline;
-        gap: 1.8mm;
-        font-family: "Almarai", serif;
-      }
-      .meta-label {
-        font-size: 3.3mm;
-        color: ${primaryColor};
-        font-weight: 700;
-        font-family: "Almarai", serif;
-      }
-      .meta-val {
-        font-size: 3.6mm;
-        color: ${primaryColor};
-        font-weight: 800;
-        font-family: "Almarai-ExtraBold", "Almarai", serif;
-        border-bottom: 0.25mm dashed #c59837;
-        padding: 0 1.5mm 0.3mm;
-      }
+      ${getCertificateMetaBarCss(primaryColor)}
       .verification-center-wrapper {
         margin: 2mm auto 1.6mm;
         display: flex;
@@ -2478,24 +2464,15 @@ export async function printTemplateCertificates({
             : ""
         }
 
-        <div class="cert-meta-grid">
-          <div class="meta-item">
-            <span class="meta-label">رقم الشهادة:</span>
-            <strong class="meta-val" dir="ltr">${escapeHtml(item.serialNumber)}</strong>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">الدرجات / اعزاز:</span>
-            <strong class="meta-val">${escapeHtml(template.grade || "ممتاز")}</strong>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">تاريخ الاصدار:</span>
-            <strong class="meta-val" dir="ltr">${escapeHtml(todayFormatted)}</strong>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">الرقم التسجيلي:</span>
-            <strong class="meta-val" dir="ltr">${escapeHtml(s.registration_number || item.serialNumber)}</strong>
-          </div>
-        </div>
+        ${renderCertificateMetaBarHtml({
+          serialNumber: item.serialNumber,
+          gradeLabel: "الدرجات / اعزاز",
+          gradeValue: template.grade || "ممتاز",
+          dateOfBirth: s.date_of_birth || "—",
+          issueDate: todayFormatted,
+          regLabel: "الرقم التسجيلي",
+          regValue: s.registration_number || item.serialNumber,
+        })}
 
         <div class="verification-center-wrapper">
           <div class="verification-center-box">
@@ -2575,6 +2552,7 @@ export async function printDirectCertificateDocument({
   subtitle = "",
   recipientName = "",
   guardianName = "",
+  dateOfBirth = "",
   body = "",
   grade = "ممتاز",
   issueDate = "",
@@ -2615,6 +2593,7 @@ export async function printDirectCertificateDocument({
       subtitle,
       recipientName,
       guardianName,
+      dateOfBirth,
       body,
       grade,
       issueDate,
@@ -2657,6 +2636,7 @@ export function PrintCustomCertificateButton({
   subtitle = "",
   recipientName = "",
   guardianName = "",
+  dateOfBirth = "",
   body = "",
   grade = "ممتاز",
   issueDate = "",
@@ -2731,6 +2711,7 @@ export function PrintCustomCertificateButton({
         subtitle,
         recipientName,
         guardianName,
+        dateOfBirth,
         body,
         grade,
         issueDate,

@@ -61,6 +61,14 @@ export default function PublicCertificateVerification() {
                 {data.recipient_identifier || "—"}
               </strong>
             </p>
+            {data.credential?.date_of_birth && (
+              <p>
+                <small>تاریخِ پیدائش</small>
+                <strong className="block" dir="ltr">
+                  {data.credential.date_of_birth}
+                </strong>
+              </p>
+            )}
             <p>
               <small>تاریخ اجرا</small>
               <strong className="block" dir="ltr">
