@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getDailyStudentAttendance,
+  getDailyStaffAttendance,
   appendManualAttendanceEvents,
   getStudentAttendance,
   getStudentAttendanceReport,
@@ -20,6 +21,27 @@ export function useDailyStudentAttendance(params, enabled = true) {
   const query = useQuery({
     queryKey: ["student-attendance-daily", params],
     queryFn: () => getDailyStudentAttendance(params),
+    enabled: active,
+    refetchInterval: 15000,
+    refetchOnWindowFocus: "always",
+  });
+  const { refetch } = query;
+  useEffect(() => {
+    if (!active) return;
+    const refresh = () => {
+      refetch();
+    };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [active, refetch]);
+  return query;
+}
+
+export function useDailyStaffAttendance(params, enabled = true) {
+  const active = Boolean(enabled && params.date_from && params.date_to);
+  const query = useQuery({
+    queryKey: ["staff-attendance-daily", params],
+    queryFn: () => getDailyStaffAttendance(params),
     enabled: active,
     refetchInterval: 15000,
     refetchOnWindowFocus: "always",

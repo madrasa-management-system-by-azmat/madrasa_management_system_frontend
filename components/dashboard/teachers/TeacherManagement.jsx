@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Eye,
-  ImageUp,
   Pencil,
   Plus,
   Search,
@@ -13,16 +12,9 @@ import {
   UserRound,
 } from "lucide-react";
 
+import TeacherDialog from "@/components/dashboard/teachers/TeacherDialog";
 import { Button } from "@/components/ui/button";
 import { TableLoadingSkeleton } from "@/components/ui/loading-skeleton";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   useCreateTeacher,
   useDeleteTeacher,
@@ -37,21 +29,17 @@ const text = {
   description:
     "حفظ ڈائری کی تصدیق اور حلقہ کی رہنمائی کے لیے اساتذہ کا ریکارڈ بنائیں۔",
   add: "نیا استاد",
-  search: "استاد تلاش کریں",
+  search: "استاد، موبائل یا تعلیمی قابلیت تلاش کریں",
   name: "استاد کا نام",
+  education: "تعلیمی قابلیت",
   phone: "موبائل نمبر",
-  photo: "استاد کی تصویر",
-  uploadPhoto: "تصویر منتخب کریں",
   cnic: "شناختی کارڈ",
   hireDate: "تاریخ تقرری",
   residential: "رہائشی استاد",
   active: "فعال",
   inactive: "غیر فعال",
-  save: "محفوظ کریں",
-  cancel: "منسوخ",
   edit: "ترمیم کریں",
   delete: "حذف کریں",
-  loading: "اساتذہ لوڈ ہو رہے ہیں...",
   empty: "کوئی استاد نہیں ملا۔",
   error: "اساتذہ لوڈ نہیں ہو سکے۔",
   saveError: "استاد کا ریکارڈ محفوظ نہیں ہو سکا۔",
@@ -61,167 +49,6 @@ const text = {
   deleted: "استاد حذف ہو گیا",
   confirm: "کیا آپ یہ استاد حذف کرنا چاہتے ہیں؟",
 };
-const inputClass =
-  "h-10 w-full rounded-lg border border-input bg-background px-3 text-right text-sm outline-none focus:ring-3 focus:ring-ring/50";
-
-function TeacherDialog({
-  open,
-  onOpenChange,
-  teacher,
-  isPending,
-  error,
-  onSubmit,
-}) {
-  const [photoPreview, setPhotoPreview] = useState(
-    teacher?.photo ? getMediaUrl(teacher.photo) : "",
-  );
-
-  function handlePhotoChange(event) {
-    const file = event.target.files?.[0];
-    setPhotoPreview(
-      file
-        ? URL.createObjectURL(file)
-        : teacher?.photo
-          ? getMediaUrl(teacher.photo)
-          : "",
-    );
-  }
-
-  async function submit(event) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    formData.set("role", "teacher");
-    formData.set("is_active", formData.has("is_active") ? "true" : "false");
-    formData.set(
-      "is_residential",
-      formData.has("is_residential") ? "true" : "false",
-    );
-    if (!formData.get("photo")?.name) formData.delete("photo");
-    await onSubmit(formData);
-    onOpenChange(false);
-  }
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="text-right">
-        <DialogHeader>
-          <DialogTitle>{teacher ? "استاد میں ترمیم" : text.add}</DialogTitle>
-          <DialogDescription>{text.description}</DialogDescription>
-        </DialogHeader>
-        <form key={teacher?.id || "new"} onSubmit={submit}>
-          <div className="grid gap-4 px-5 py-5">
-            <div className="flex items-center gap-4">
-              {photoPreview ? (
-                <Image
-                  src={photoPreview}
-                  alt=""
-                  width={64}
-                  height={64}
-                  unoptimized
-                  className="size-16 rounded-xl object-cover"
-                />
-              ) : (
-                <div className="grid size-16 place-items-center rounded-xl bg-primary/10 text-primary">
-                  <UserRound className="size-7" aria-hidden="true" />
-                </div>
-              )}
-              <div>
-                <p className="text-sm font-medium">{text.photo}</p>
-                <label
-                  htmlFor="teacher-photo"
-                  className="mt-2 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/80"
-                >
-                  <ImageUp className="size-4" aria-hidden="true" />
-                  {text.uploadPhoto}
-                </label>
-                <input
-                  id="teacher-photo"
-                  name="photo"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="sr-only"
-                  onChange={handlePhotoChange}
-                />
-              </div>
-            </div>
-            <label className="grid gap-2 text-right text-sm font-medium">
-              {text.name}
-              <input
-                name="full_name"
-                defaultValue={teacher?.full_name || ""}
-                required
-                dir="rtl"
-                className={inputClass}
-              />
-            </label>
-            <label className="grid gap-2 text-right text-sm font-medium">
-              {text.phone}
-              <input
-                name="phone"
-                defaultValue={teacher?.phone || ""}
-                required
-                dir="ltr"
-                className={inputClass}
-              />
-            </label>
-            <label className="grid gap-2 text-right text-sm font-medium">
-              {text.cnic}
-              <input
-                name="cnic"
-                defaultValue={teacher?.cnic || ""}
-                dir="ltr"
-                className={inputClass}
-              />
-            </label>
-            <label className="grid gap-2 text-right text-sm font-medium">
-              {text.hireDate}
-              <input
-                name="hire_date"
-                type="date"
-                defaultValue={teacher?.hire_date || ""}
-                required
-                dir="ltr"
-                className={inputClass}
-              />
-            </label>
-            <label className="flex items-center justify-start gap-2 text-right text-sm">
-              <input
-                name="is_residential"
-                type="checkbox"
-                defaultChecked={teacher?.is_residential}
-              />
-              {text.residential}
-            </label>
-            <label className="flex items-center justify-start gap-2 text-right text-sm">
-              <input
-                name="is_active"
-                type="checkbox"
-                defaultChecked={teacher ? teacher.is_active : true}
-              />
-              {text.active}
-            </label>
-            {error && (
-              <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-                {getApiErrorMessage(error, text.saveError)}
-              </p>
-            )}
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              {text.cancel}
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "..." : text.save}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 export default function TeacherManagement() {
   const [query, setQuery] = useState("");
@@ -233,9 +60,15 @@ export default function TeacherManagement() {
   const updateTeacher = useUpdateTeacher();
   const deleteTeacher = useDeleteTeacher();
   const visibleTeachers = teachers.filter((item) =>
-    [item.full_name, item.phone, item.cnic].some((value) =>
-      value?.toLowerCase().includes(deferredQuery),
-    ),
+    [
+      item.full_name,
+      item.phone,
+      item.cnic,
+      item.religious_education,
+      item.modern_education,
+      item.specialization,
+      item.graduation_institute,
+    ].some((value) => value?.toLowerCase().includes(deferredQuery)),
   );
   const pending = createTeacher.isPending || updateTeacher.isPending;
   const mutationError = createTeacher.error || updateTeacher.error;
@@ -312,7 +145,7 @@ export default function TeacherManagement() {
         ) : isLoading ? (
           <TableLoadingSkeleton
             rows={5}
-            columns={7}
+            columns={8}
             className="rounded-none border-0"
           />
         ) : visibleTeachers.length === 0 ? (
@@ -321,11 +154,12 @@ export default function TeacherManagement() {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[48rem] text-right text-sm">
+            <table className="w-full min-w-[56rem] text-right text-sm">
               <thead className="bg-muted/50 text-xs text-muted-foreground">
                 <tr>
                   {[
                     text.name,
+                    text.education,
                     text.phone,
                     text.cnic,
                     text.hireDate,
@@ -340,83 +174,115 @@ export default function TeacherManagement() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {visibleTeachers.map((item) => (
-                  <tr key={item.id} className="hover:bg-muted/40">
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        {item.photo ? (
-                          <Image
-                            src={getMediaUrl(item.photo)}
-                            alt=""
-                            width={36}
-                            height={36}
-                            unoptimized
-                            className="size-9 rounded-full object-cover"
-                          />
-                        ) : (
-                          <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary">
-                            <UserRound className="size-4" />
+                {visibleTeachers.map((item) => {
+                  const primaryEducation =
+                    item.religious_education ||
+                    item.modern_education ||
+                    item.educational_details?.[0]?.degree ||
+                    "";
+                  const secondaryEducation = [
+                    item.religious_education ? item.modern_education : "",
+                    item.specialization,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ");
+
+                  return (
+                    <tr key={item.id} className="hover:bg-muted/40">
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          {item.photo ? (
+                            <Image
+                              src={getMediaUrl(item.photo)}
+                              alt=""
+                              width={36}
+                              height={36}
+                              unoptimized
+                              className="size-9 rounded-full object-cover"
+                            />
+                          ) : (
+                            <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary">
+                              <UserRound className="size-4" />
+                            </span>
+                          )}
+                          <span className="font-semibold">
+                            {item.full_name}
                           </span>
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 max-w-[16rem]">
+                        {primaryEducation ? (
+                          <div className="space-y-0.5">
+                            <p className="font-medium text-foreground truncate">
+                              {primaryEducation}
+                            </p>
+                            {secondaryEducation && (
+                              <p className="text-xs text-muted-foreground truncate">
+                                {secondaryEducation}
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
                         )}
-                        <span className="font-semibold">{item.full_name}</span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-4" dir="ltr">
-                      {item.phone}
-                    </td>
-                    <td className="px-5 py-4" dir="ltr">
-                      {item.cnic || "—"}
-                    </td>
-                    <td className="px-5 py-4" dir="ltr">
-                      {item.hire_date}
-                    </td>
-                    <td className="px-5 py-4">
-                      {item.is_residential ? text.active : "—"}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={
-                          item.is_active
-                            ? "text-success"
-                            : "text-muted-foreground"
-                        }
-                      >
-                        {item.is_active ? text.active : text.inactive}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <Link href={`/dashboard/teachers/${item.id}`}>
+                      </td>
+                      <td className="px-5 py-4" dir="ltr">
+                        {item.phone}
+                      </td>
+                      <td className="px-5 py-4" dir="ltr">
+                        {item.cnic || "—"}
+                      </td>
+                      <td className="px-5 py-4" dir="ltr">
+                        {item.hire_date}
+                      </td>
+                      <td className="px-5 py-4">
+                        {item.is_residential ? text.active : "—"}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span
+                          className={
+                            item.is_active
+                              ? "text-success"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {item.is_active ? text.active : text.inactive}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <Link href={`/dashboard/teachers/${item.id}`}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="تفصیلات دیکھیں"
+                          >
+                            <Eye aria-hidden="true" />
+                          </Button>
+                        </Link>
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label="تفصیلات دیکھیں"
+                          aria-label={text.edit}
+                          onClick={() => {
+                            setTeacher(item);
+                            setOpen(true);
+                          }}
                         >
-                          <Eye aria-hidden="true" />
+                          <Pencil />
                         </Button>
-                      </Link>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={text.edit}
-                        onClick={() => {
-                          setTeacher(item);
-                          setOpen(true);
-                        }}
-                      >
-                        <Pencil />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-destructive hover:text-destructive"
-                        aria-label={text.delete}
-                        onClick={() => remove(item)}
-                      >
-                        <Trash2 />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive hover:text-destructive"
+                          aria-label={text.delete}
+                          onClick={() => remove(item)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

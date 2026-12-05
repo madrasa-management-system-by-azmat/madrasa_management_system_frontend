@@ -147,7 +147,25 @@ const navigation = [
     label: text.teachers,
     icon: UserCog,
     href: "/dashboard/teachers",
+    menuId: "teachers",
     roles: ["admin", "operator"],
+    children: [
+      {
+        label: "اساتذہ کا انتظام",
+        icon: UserCog,
+        href: "/dashboard/teachers",
+      },
+      {
+        label: "شناختی کارڈ",
+        icon: CreditCard,
+        href: "/dashboard/teachers/id-cards",
+      },
+      {
+        label: "استاد کی کارکردگی",
+        icon: GraduationCap,
+        href: "/dashboard/teachers/performance",
+      },
+    ],
   },
   { label: text.hifz, icon: GraduationCap, href: "/dashboard/hifz" },
   {
@@ -275,6 +293,7 @@ export default function DashboardSidebar({ isOpen, onClose }) {
   const { user, endSession, isSuperAdmin } = useAuthContext();
   const isStudentsSectionActive = pathname.startsWith("/dashboard/students");
   const isAcademicsSectionActive = pathname.startsWith("/dashboard/academics");
+  const isTeachersSectionActive = pathname.startsWith("/dashboard/teachers");
   const isExamsSectionActive = pathname.startsWith("/dashboard/exams");
   const isAttendanceSectionActive = pathname.startsWith(
     "/dashboard/attendance",
@@ -284,6 +303,7 @@ export default function DashboardSidebar({ isOpen, onClose }) {
   const [openMenu, setOpenMenu] = useState(() => {
     if (isStudentsSectionActive) return "students";
     if (isAcademicsSectionActive) return "academics";
+    if (isTeachersSectionActive) return "teachers";
     if (isExamsSectionActive) return "exams";
     if (isAttendanceSectionActive) return "attendance";
     if (isFinanceSectionActive) return "finance";

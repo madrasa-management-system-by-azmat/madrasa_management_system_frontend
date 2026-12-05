@@ -11,7 +11,9 @@ export default function DailyMovementTable({
   rows = [],
   timezone = ATTENDANCE_TIMEZONE,
   renderActions,
+  entityType = "student",
 }) {
+  const isStaff = entityType === "staff";
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-275 text-right text-sm" dir="rtl">
@@ -23,9 +25,9 @@ export default function DailyMovementTable({
           <tr>
             {[
               "تاریخ",
-              "طالب علم",
-              "رجسٹریشن نمبر",
-              "جماعت",
+              isStaff ? "استاد" : "طالب علم",
+              isStaff ? "شناختی کوڈ" : "رجسٹریشن نمبر",
+              isStaff ? "قابلیت / اختصاص" : "جماعت",
               "روزانہ حیثیت",
               ...movementSlots.map((slot) => slot.label),
               "اندراجات",
@@ -45,15 +47,23 @@ export default function DailyMovementTable({
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map((row) => (
-            <tr key={`${row.student}-${row.date}`}>
+            <tr key={`${isStaff ? row.staff : row.student}-${row.date}`}>
               <td className="whitespace-nowrap px-3 py-4" dir="ltr">
                 {row.date}
               </td>
-              <td className="px-3 py-4 font-semibold">{row.student_name}</td>
-              <td className="px-3 py-4" dir="ltr">
-                {row.registration_number}
+              <td className="px-3 py-4 font-semibold">
+                {isStaff ? row.staff_name : row.student_name}
               </td>
-              <td className="px-3 py-4">{row.class_name || "—"}</td>
+              <td className="px-3 py-4" dir="ltr">
+                {isStaff ? row.staff_code : row.registration_number}
+              </td>
+              <td className="px-3 py-4">
+                {isStaff
+                  ? [row.religious_education, row.specialization]
+                      .filter(Boolean)
+                      .join(" · ") || "—"
+                  : row.class_name || "—"}
+              </td>
               <td className="px-3 py-4">
                 {attendanceStatusLabels[row.status] || row.status}
               </td>

@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAcademicClasses } from "@/hooks/useAcademics";
 import {
   useSaveStudentAttendance,
+  useDailyStaffAttendance,
   useDailyStudentAttendance,
 } from "@/hooks/useAttendance";
 import DailyMovementTable from "@/components/dashboard/attendance/DailyMovementTable";
@@ -109,24 +110,35 @@ export default function AttendancePage() {
     tab.opener = null;
     tab.location.replace("/dashboard/attendance/scanner");
   }
+  const [targetType, setTargetType] = useState("student"); // "student" | "staff"
   const [academicClassId, setAcademicClassId] = useState("");
   const [date, setDate] = useState(() => attendanceDate());
   const [page, setPage] = useState(1);
   const [selectedRow, setSelectedRow] = useState(null);
   const { data: classes = [], error: classError } = useAcademicClasses({
-    enabled: canView && canViewClasses,
+    enabled: canView && canViewClasses && targetType === "student",
   });
+  const studentQuery = useDailyStudentAttendance(
+    {
+      date_from: date,
+      date_to: date,
+      academic_class: academicClassId || undefined,
+      page,
+      page_size: 25,
+    },
+    canView && targetType === "student",
+  );
+  const staffQuery = useDailyStaffAttendance(
+    {
+      date_from: date,
+      date_to: date,
+      page,
+      page_size: 25,
+    },
+    canView && targetType === "staff",
+  );
   const { data, isLoading, isFetching, error, refetch } =
-    useDailyStudentAttendance(
-      {
-        date_from: date,
-        date_to: date,
-        academic_class: academicClassId || undefined,
-        page,
-        page_size: 25,
-      },
-      canView,
-    );
+    targetType === "staff" ? staffQuery : studentQuery;
   const timezone = data?.timezone || ATTENDANCE_TIMEZONE;
   useEffect(() => {
     if (error)
@@ -150,43 +162,72 @@ export default function AttendancePage() {
       <header>
         <p className="flex items-center gap-2 text-sm font-medium text-primary">
           <ClipboardCheck className="size-4" />
-          طلبہ کا انتظام
+          حاضری کا انتظام
         </p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">روزانہ حاضری</h1>
-        {hasPermission("attendance.manage") && (
-          <Button type="button" onClick={openScanner} className="mt-4">
-            QR اسکین حاضری — نئے ٹیب میں کھولیں
-          </Button>
-        )}
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          {hasPermission("attendance.manage") && (
+            <Button type="button" onClick={openScanner}>
+              QR اسکین حاضری — نئے ٹیب میں کھولیں
+            </Button>
+          )}
+          <div className="inline-flex rounded-xl border border-border bg-muted p-1">
+            {[
+              { id: "student", label: "طلبہ حاضری" },
+              { id: "staff", label: "اساتذہ حاضری" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setTargetType(tab.id);
+                  setPage(1);
+                  setSelectedRow(null);
+                }}
+                className={`rounded-lg px-4 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                  targetType === tab.id
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <p className="mt-2 text-sm text-muted-foreground">{movementNote}</p>
       </header>
       <section className="rounded-xl border border-border bg-card p-5">
-        <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto]">
-          <label className="grid gap-2 text-sm font-medium">
-            جماعت
-            <select
-              value={academicClassId}
-              disabled={!canViewClasses || Boolean(classError)}
-              onChange={(event) => {
-                setAcademicClassId(event.target.value);
-                setPage(1);
-              }}
-              className={inputClass}
-            >
-              <option value="">تمام جماعتیں</option>
-              {classes.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} — {item.department_name}
-                </option>
-              ))}
-            </select>
-            {(!canViewClasses || classError) && (
-              <span className="text-xs text-muted-foreground">
-                جماعت کی فہرست دستیاب نہیں؛ تمام جماعتوں کا رجسٹر دکھایا جائے
-                گا۔
-              </span>
-            )}
-          </label>
+        <div
+          className={`grid gap-4 ${targetType === "student" ? "md:grid-cols-[1fr_1fr_auto]" : "md:grid-cols-[1fr_auto]"}`}
+        >
+          {targetType === "student" && (
+            <label className="grid gap-2 text-sm font-medium">
+              جماعت
+              <select
+                value={academicClassId}
+                disabled={!canViewClasses || Boolean(classError)}
+                onChange={(event) => {
+                  setAcademicClassId(event.target.value);
+                  setPage(1);
+                }}
+                className={inputClass}
+              >
+                <option value="">تمام جماعتیں</option>
+                {classes.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name} — {item.department_name}
+                  </option>
+                ))}
+              </select>
+              {(!canViewClasses || classError) && (
+                <span className="text-xs text-muted-foreground">
+                  جماعت کی فہرست دستیاب نہیں؛ تمام جماعتوں کا رجسٹر دکھایا جائے
+                  گا۔
+                </span>
+              )}
+            </label>
+          )}
           <label className="grid gap-2 text-sm font-medium">
             تاریخ
             <input
@@ -231,14 +272,18 @@ export default function AttendancePage() {
         data && (
           <section className="overflow-hidden rounded-xl border border-border bg-card">
             <div className="p-5 text-sm text-muted-foreground">
-              کل طلبہ: {data.count} · ہر ۱۵ سیکنڈ اور ٹیب پر واپس آنے پر خودکار
-              تازہ کاری۔ غیر درج حاضری خود بخود حاضر نہیں بنتی۔
+              {targetType === "staff"
+                ? `کل اساتذہ: ${data.count}`
+                : `کل طلبہ: ${data.count}`}{" "}
+              · ہر ۱۵ سیکنڈ اور ٹیب پر واپس آنے پر خودکار تازہ کاری۔ غیر درج
+              حاضری خود بخود حاضر نہیں بنتی۔
             </div>
             <DailyMovementTable
+              entityType={targetType}
               rows={data.results}
               timezone={timezone}
               renderActions={
-                canManage
+                canManage && targetType === "student"
                   ? (row) => (
                       <div className="space-y-2">
                         <Button

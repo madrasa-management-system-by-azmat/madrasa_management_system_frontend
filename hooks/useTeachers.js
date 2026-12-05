@@ -39,7 +39,11 @@ function useTeacherMutation(mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["teachers"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["teachers"] }),
+        queryClient.invalidateQueries({ queryKey: ["teacher"] }),
+      ]),
   });
 }
 
